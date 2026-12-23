@@ -22,9 +22,13 @@ input, select { width: 100%; height: 38px; padding: 0 12px; border-radius: 10px;
 .b-err { background: rgba(248,113,113,0.15); color: var(--error); border-color: rgba(248,113,113,0.35); }
 .b-neu { background: var(--muted); color: var(--fg-muted); }
 .bristol-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-@media (max-width: 480px) { .bristol-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.b-btn { border: 1px solid var(--border); background: var(--muted); color: var(--fg); border-radius: 14px; padding: 8px 4px; font-size: 12px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 46px; }
+@media (max-width: 560px) { .bristol-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } }
+.b-btn { border: 1px solid var(--border); background: var(--muted); color: var(--fg); border-radius: 14px; padding: 7px 4px; font-size: 12px; font-weight: 500; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; min-width: 0; }
+.b-btn svg { width: 36px; height: 16px; min-width: 36px; min-height: 16px; flex-shrink: 0; display: block; }
+.b-btn .b-cap { font-size: 10px; line-height: 1.1; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.b-btn .b-num { font-size: 12px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .b-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.b-btn.active .b-cap { opacity: 0.9; }
 .sym-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 14px; }
 @media (max-width: 440px) { .sym-grid { grid-template-columns: 1fr; } }
 .sym-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -94,15 +98,29 @@ th { color: var(--fg-muted); font-weight: 500; font-size: 12px; }
 <script>
   const KEY = 'food_stool_diary_entries_v2';
   const BRISTOL = [
-    { v: 0, s: 'Нет', t: 'Без стула', d: 'Дефекации не было в этот приём или период', c: 'b-neu' },
-    { v: 1, s: '1', t: 'Тип 1 — Отдельные твёрдые комки', d: 'Отдельные твёрдые комки, как орехи (выраженный запор)', c: 'b-err' },
-    { v: 2, s: '2', t: 'Тип 2 — Комковатая колбаска', d: 'В форме колбаски, но комковатый (лёгкий запор)', c: 'b-warn' },
-    { v: 3, s: '3', t: 'Тип 3 — Колбаска с трещинами', d: 'В форме колбаски с трещинами на поверхности (норма)', c: 'b-ok' },
-    { v: 4, s: '4', t: 'Тип 4 — Гладкий, мягкий', d: 'Гладкий и мягкий, в форме колбаски (идеальная норма)', c: 'b-ok' },
-    { v: 5, s: '5', t: 'Тип 5 — Мягкие кусочки', d: 'Мягкие кусочки с чёткими краями (склонность к послаблению)', c: 'b-warn' },
-    { v: 6, s: '6', t: 'Тип 6 — Кашицеобразный', d: 'Рыхлые, кашицеобразные кусочки с неровными краями (лёгкая диарея)', c: 'b-warn' },
-    { v: 7, s: '7', t: 'Тип 7 — Водянистый', d: 'Водянистый, без твёрдых кусочков (выраженная диарея)', c: 'b-err' }
+    { v: 0, s: 'Нет', cap: 'Без стула', t: 'Без стула', d: 'Дефекации не было в этот приём или период', c: 'b-neu' },
+    { v: 1, s: '1', cap: 'Комки', t: 'Тип 1 — Отдельные твёрдые комки', d: 'Отдельные твёрдые комки, как орехи (выраженный запор)', c: 'b-err' },
+    { v: 2, s: '2', cap: 'Комковатый', t: 'Тип 2 — Комковатая колбаска', d: 'В форме колбаски, но комковатый (лёгкий запор)', c: 'b-warn' },
+    { v: 3, s: '3', cap: 'Трещины', t: 'Тип 3 — Колбаска с трещинами', d: 'В форме колбаски с трещинами на поверхности (норма)', c: 'b-ok' },
+    { v: 4, s: '4', cap: 'Гладкий', t: 'Тип 4 — Гладкий, мягкий', d: 'Гладкий и мягкий, в форме колбаски (идеальная норма)', c: 'b-ok' },
+    { v: 5, s: '5', cap: 'Кусочки', t: 'Тип 5 — Мягкие кусочки', d: 'Мягкие кусочки с чёткими краями (склонность к послаблению)', c: 'b-warn' },
+    { v: 6, s: '6', cap: 'Кашица', t: 'Тип 6 — Кашицеобразный', d: 'Рыхлые, кашицеобразные кусочки с неровными краями (лёгкая диарея)', c: 'b-warn' },
+    { v: 7, s: '7', cap: 'Жидкий', t: 'Тип 7 — Водянистый', d: 'Водянистый, без твёрдых кусочков (выраженная диарея)', c: 'b-err' }
   ];
+  function bristolSvg(v, active) {
+    const col = active ? '#0f172a' : '#e2e8f0';
+    const crack = active ? '#93c5fd' : '#1a1d24';
+    let inner = '';
+    if (v === 0) inner = '<circle cx="18" cy="8" r="5.5" stroke="' + col + '" stroke-width="1.6" stroke-dasharray="2.5 2" fill="none"/><line x1="14.5" y1="8" x2="21.5" y2="8" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/>';
+    if (v === 1) inner = '<circle cx="9" cy="5.5" r="2.2" fill="' + col + '"/><circle cx="16" cy="9.5" r="2.3" fill="' + col + '"/><circle cx="23" cy="5.2" r="2.1" fill="' + col + '"/><circle cx="28" cy="9.8" r="2" fill="' + col + '"/>';
+    if (v === 2) inner = '<circle cx="8" cy="8" r="2.9" fill="' + col + '"/><circle cx="13.5" cy="8" r="3.1" fill="' + col + '"/><circle cx="19.5" cy="8" r="3.1" fill="' + col + '"/><circle cx="25.5" cy="8" r="3" fill="' + col + '"/><circle cx="29.5" cy="8" r="2.4" fill="' + col + '"/>';
+    if (v === 3) inner = '<rect x="6" y="5" width="24" height="6" rx="3" fill="' + col + '"/><path d="M12 5.3 L13.5 8 L12 10.7 M18 5.3 L19.5 8 L18 10.7 M24 5.3 L25.5 8 L24 10.7" stroke="' + crack + '" stroke-width="1.3" fill="none"/>';
+    if (v === 4) inner = '<path d="M7 9.5 Q13 5.2 18 8 T29 7.2" stroke="' + col + '" stroke-width="4.6" stroke-linecap="round" fill="none"/>';
+    if (v === 5) inner = '<ellipse cx="9.5" cy="8.2" rx="3.2" ry="2.5" fill="' + col + '"/><ellipse cx="18" cy="7.8" rx="3.5" ry="2.6" fill="' + col + '"/><ellipse cx="26.5" cy="8.4" rx="3.1" ry="2.4" fill="' + col + '"/>';
+    if (v === 6) inner = '<path d="M7 9 C9 4.8, 13 10, 16 5.8 C19 9, 22 4.8, 25 9 C27 6.8, 29 10, 30 8 C28 12.2, 10 12.2, 7 9 Z" fill="' + col + '"/>';
+    if (v === 7) inner = '<path d="M7 6.5 Q18 5 29 6.5" stroke="' + col + '" stroke-width="1.9" stroke-linecap="round" fill="none"/><path d="M9 10.5 Q18 9 27 10.5" stroke="' + col + '" stroke-width="1.9" stroke-linecap="round" fill="none"/>';
+    return '<svg width="36" height="16" viewBox="0 0 36 16" style="width:36px;height:16px;min-width:36px;min-height:16px;flex-shrink:0;display:block;">' + inner + '</svg>';
+  }
   const CHIPS = ['Овсянка на воде','Отварная курица','Белый рис','Банан','Запечённый картофель','Бульон','Свежее молоко','Кофе','Сырые овощи','Острое'];
   const SYMS = [
     { key: 'pain', label: 'Боль в животе' },
@@ -130,8 +148,10 @@ th { color: var(--fg-muted); font-weight: 500; font-size: 12px; }
     document.getElementById('bristolDesc').textContent = bObj.d;
     const row = document.getElementById('bristolRow'); row.innerHTML = '';
     BRISTOL.forEach(item => {
+      const isAct = state.bristol === item.v;
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'b-btn' + (state.bristol === item.v ? ' active' : ''); btn.textContent = item.s;
+      btn.type = 'button'; btn.className = 'b-btn' + (isAct ? ' active' : '');
+      btn.innerHTML = bristolSvg(item.v, isAct) + '<span class="b-cap">' + item.cap + '</span><span class="b-num">' + item.s + '</span>';
       btn.onclick = () => { state.bristol = item.v; renderControls(); };
       row.appendChild(btn);
     });
